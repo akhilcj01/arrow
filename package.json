@@ -6,10 +6,24 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "imessage": "tsx imessage/bridge.ts",
+    "imessage:live": "tsx imessage/bridge.ts --live",
+    "imessage:demo": "tsx imessage/demo.ts",
+    "imessage:check": "tsx imessage/selftest.ts",
+    "check": "tsx scripts/check.ts",
+    "probe:off": "tsx scripts/probe-off.ts",
+    "shots": "tsx scripts/shots.ts",
+    "probe:osrm": "tsx scripts/probe-osrm.ts",
+    "probe:osm": "tsx scripts/probe-osm.ts",
+    "test:sources": "tsx scripts/test-sources.ts",
+    "probe:retail": "tsx scripts/probe-retail.ts",
+    "test:cache": "tsx scripts/test-osm-cache.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.124.0",
     "next": "16.3.4",
+    "opening_hours": "^3.14.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -20,7 +34,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "playwright": "^1.63.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.13",
     "typescript": "^5"
   }
 }

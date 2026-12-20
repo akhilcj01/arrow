@@ -1,0 +1,48 @@
+{
+  "//": "Copy this to imessage/config.json and edit. config.json is gitignored.",
+
+  "//allowFrom": "REQUIRED. Only these handles ever get a reply. Empty or missing = nobody. Phone numbers match on the last 10 digits, so any format works.",
+  "allowFrom": [
+    "+15555550123",
+    "you@example.com"
+  ],
+
+  "//triggerPrefix": "Optional wake word. With this set, only messages starting with it are answered: 'arrow aa batteries'. Set to \"\" or remove it to answer every message from an allowed sender.",
+  "triggerPrefix": "",
+
+  "//origin": "Where 'near me' means. The shops are whatever OpenStreetMap has around this point. Defaults to FALLBACK_ORIGIN (downtown Seattle) from src/lib/stores.ts.",
+  "origin": {
+    "lat": 47.6101,
+    "lng": -122.3344
+  },
+
+  "//pollMs": "How often to check chat.db for new messages.",
+  "pollMs": 3000,
+
+  "//service": "auto | imessage | sms. auto tries iMessage first, then SMS relay, then the existing thread.",
+  "service": "auto",
+
+  "//maxCharsPerMessage": "Longer answers are split on paragraph boundaries into multiple texts.",
+  "maxCharsPerMessage": 1200,
+
+  "//rateLimit": "Per handle. minGapMs is the floor between two replies; perHour is the hard ceiling.",
+  "rateLimit": {
+    "minGapMs": 3000,
+    "perHour": 20
+  },
+
+  "//sessionTtlMinutes": "How long 'DIR 2' and a bare '2' still refer to the last answer.",
+  "sessionTtlMinutes": 30,
+
+  "//maxMessageAgeMinutes": "Refuse to answer a text older than this. A Mac that was asleep wakes up to a backlog, and an answer 90 minutes late is worse than no answer. Bypassed by --replay.",
+  "maxMessageAgeMinutes": 15,
+
+  "//partDelayMs": "Gap between the parts of a split reply so they arrive in order.",
+  "partDelayMs": 800,
+
+  "//dbPath": "Where Messages keeps its database. You should not need to change this.",
+  "dbPath": "~/Library/Messages/chat.db",
+
+  "//statePath": "Last-seen message ROWID and the STOP list. Relative paths resolve next to this file.",
+  "statePath": "./.state.json"
+}

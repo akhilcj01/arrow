@@ -1,0 +1,55 @@
+{
+  "from": 1,
+  "to": 3,
+  "total": 3,
+  "currentPage": 1,
+  "totalPages": 1,
+  "queryTime": "0.011",
+  "totalTime": "0.041",
+  "partial": false,
+  "canonicalUrl": "/v1/products(search=belkin&search=hdmi&search=cable)?show=sku,name,manufacturer,modelNumber,upc,salePrice,regularPrice,onSale,inStoreAvailability,inStoreAvailabilityUpdateDate,inStorePickup,url&pageSize=10&format=json&apiKey=YourAPIKey",
+  "products": [
+    {
+      "sku": 6428989,
+      "name": "Belkin - Ultra High Speed HDMI 2.1 Cable, 6 ft - Black",
+      "manufacturer": "Belkin",
+      "modelNumber": "AV10175bt2M-BLK",
+      "upc": "745883823338",
+      "salePrice": 24.99,
+      "regularPrice": 29.99,
+      "onSale": true,
+      "inStoreAvailability": true,
+      "inStoreAvailabilityUpdateDate": "2026-09-10T15:31:00",
+      "inStorePickup": true,
+      "url": "https://www.bestbuy.com/site/belkin-ultra-high-speed-hdmi-2-1-cable-6-ft-black/6428989.p?skuId=6428989"
+    },
+    {
+      "sku": 6401735,
+      "name": "Best Buy essentials™ - 6' 4K Ultra HD HDMI Cable - Black",
+      "manufacturer": "Best Buy essentials",
+      "modelNumber": "BE-HCL306",
+      "upc": "084691228141",
+      "salePrice": 12.99,
+      "regularPrice": 12.99,
+      "onSale": false,
+      "inStoreAvailability": true,
+      "inStoreAvailabilityUpdateDate": "2026-09-10T15:29:00",
+      "inStorePickup": true,
+      "url": "https://www.bestbuy.com/site/best-buy-essentials-6-4k-ultra-hd-hdmi-cable-black/6401735.p?skuId=6401735"
+    },
+    {
+      "sku": 6390161,
+      "name": "Belkin - BOOST↑CHARGE 30W USB-C Wall Charger - White",
+      "manufacturer": "Belkin",
+      "modelNumber": "WCA004dqWH",
+      "upc": "745883826780",
+      "salePrice": 22.99,
+      "regularPrice": 22.99,
+      "onSale": false,
+      "inStoreAvailability": false,
+      "inStoreAvailabilityUpdateDate": "2026-09-09T22:04:00",
+      "inStorePickup": false,
+      "url": "https://www.bestbuy.com/site/belkin-boost-charge-30w-usb-c-wall-charger-white/6390161.p?skuId=6390161"
+    }
+  ]
+}

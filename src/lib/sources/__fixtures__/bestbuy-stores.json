@@ -1,0 +1,33 @@
+{
+  "from": 1,
+  "to": 2,
+  "total": 2,
+  "currentPage": 1,
+  "totalPages": 1,
+  "queryTime": "0.004",
+  "totalTime": "0.019",
+  "partial": false,
+  "canonicalUrl": "/v1/stores(area(44.877860,-93.281900,2))?show=storeId,storeType,name,longName,lat,lng,postalCode,distance&pageSize=25&format=json&apiKey=YourAPIKey",
+  "stores": [
+    {
+      "storeId": 281,
+      "storeType": "Big Box",
+      "name": "Richfield",
+      "longName": "Richfield Best Buy Store",
+      "lat": 44.87786,
+      "lng": -93.2819,
+      "postalCode": "55423",
+      "distance": 0.06
+    },
+    {
+      "storeId": 8001,
+      "storeType": "Express Kiosk",
+      "name": "Best Buy HQ",
+      "longName": "Best Buy Corporate Headquarters",
+      "lat": 44.86215,
+      "lng": -93.30648,
+      "postalCode": "55423",
+      "distance": 1.53
+    }
+  ]
+}

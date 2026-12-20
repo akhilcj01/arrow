@@ -1,0 +1,6 @@
+# Real phone numbers live here.
+config.json
+
+# Last-seen message ROWID and the STOP list.
+.state.json
+.state.json.*.tmp

@@ -1,0 +1,144 @@
+{
+  "data": [
+    {
+      "productId": "0004133302305",
+      "upc": "0004133302305",
+      "aisleLocations": [
+        {
+          "bayNumber": "3",
+          "description": "Endcap Seasonal",
+          "number": "3",
+          "numberOfFacings": "2",
+          "sequenceNumber": "11",
+          "side": "L",
+          "shelfNumber": "2",
+          "shelfPositionInBay": "1"
+        },
+        {
+          "bayNumber": "14",
+          "description": "Household Essentials",
+          "number": "12",
+          "numberOfFacings": "8",
+          "sequenceNumber": "7",
+          "side": "R",
+          "shelfNumber": "2",
+          "shelfPositionInBay": "3"
+        }
+      ],
+      "brand": "Duracell",
+      "categories": ["Home Improvement"],
+      "description": "Duracell Coppertop AA Alkaline Batteries",
+      "items": [
+        {
+          "itemId": "0004133302305",
+          "inventory": { "stockLevel": "LOW" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": { "regular": 12.99, "promo": 9.99 },
+          "size": "8 ct",
+          "soldBy": "Unit"
+        }
+      ],
+      "itemInformation": { "depth": "1.90", "height": "5.50", "width": "4.25" },
+      "temperature": { "indicator": "Ambient", "heatSensitive": false }
+    },
+    {
+      "productId": "0004133302307",
+      "upc": "0004133302307",
+      "aisleLocations": [
+        {
+          "bayNumber": "14",
+          "description": "Household Essentials",
+          "number": "12",
+          "numberOfFacings": "6",
+          "sequenceNumber": "8",
+          "side": "R",
+          "shelfNumber": "3",
+          "shelfPositionInBay": "1"
+        }
+      ],
+      "brand": "Duracell",
+      "categories": ["Home Improvement"],
+      "description": "Duracell Coppertop AAA Alkaline Batteries",
+      "items": [
+        {
+          "itemId": "0004133302307",
+          "inventory": { "stockLevel": "HIGH" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": true,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": { "regular": 11.49, "promo": 0 },
+          "size": "8 ct",
+          "soldBy": "Unit"
+        }
+      ]
+    },
+    {
+      "productId": "0001111087324",
+      "upc": "0001111087324",
+      "brand": "Kroger",
+      "categories": ["Home Improvement"],
+      "description": "Kroger® AA Alkaline Batteries",
+      "items": [
+        {
+          "itemId": "0001111087324",
+          "favorite": false,
+          "fulfillment": {
+            "curbside": true,
+            "delivery": false,
+            "inStore": true,
+            "shipToHome": false
+          },
+          "price": { "regular": 7.99, "promo": 0 },
+          "size": "8 ct",
+          "soldBy": "Unit"
+        }
+      ]
+    },
+    {
+      "productId": "0003700089216",
+      "upc": "0003700089216",
+      "aisleLocations": [
+        {
+          "bayNumber": "14",
+          "description": "Household Essentials",
+          "number": "12",
+          "numberOfFacings": "4",
+          "sequenceNumber": "9",
+          "side": "R",
+          "shelfNumber": "5",
+          "shelfPositionInBay": "2"
+        }
+      ],
+      "brand": "Energizer",
+      "categories": ["Home Improvement"],
+      "description": "Energizer MAX AA Alkaline Batteries",
+      "items": [
+        {
+          "itemId": "0003700089216",
+          "inventory": { "stockLevel": "TEMPORARILY_OUT_OF_STOCK" },
+          "favorite": false,
+          "fulfillment": {
+            "curbside": false,
+            "delivery": false,
+            "inStore": false,
+            "shipToHome": false
+          },
+          "price": { "regular": 13.49, "promo": 0 },
+          "size": "8 ct",
+          "soldBy": "Unit"
+        }
+      ]
+    }
+  ],
+  "meta": { "pagination": { "start": 1, "limit": 4, "total": 4 } }
+}

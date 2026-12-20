@@ -1,0 +1,29 @@
+{
+  "ispuEligible": true,
+  "stores": [
+    {
+      "storeID": "281",
+      "name": "Richfield",
+      "address": "1000 W 78th St",
+      "city": "Richfield",
+      "state": "MN",
+      "postalCode": "55423",
+      "storeType": "Big_Box_Store",
+      "minPickupHours": 1,
+      "lowStock": true,
+      "distance": 0.06
+    },
+    {
+      "storeID": "10",
+      "name": "Maplewood",
+      "address": "1795 County Rd D E",
+      "city": "Maplewood",
+      "state": "MN",
+      "postalCode": "55109",
+      "storeType": "Big_Box_Store",
+      "minPickupHours": null,
+      "lowStock": false,
+      "distance": 16.594
+    }
+  ]
+}

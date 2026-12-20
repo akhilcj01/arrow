@@ -1,26 +1,286 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ==========================================================================
+   Arrow — design system
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+   Reference points are Apple's utility apps (Maps, Find My, Wallet), not
+   marketing pages. The consequences of that, in order of importance:
+
+   1. The content is the interface. Chrome recedes; a store row is a row, not
+      a card with a border and a shadow.
+   2. One tint colour, used sparingly, and never for decoration. Status colour
+      is separate and small, so "out of stock" reads as status rather than brand.
+   3. One typeface. Hierarchy comes from weight, size and colour — never from a
+      second display face. (This is a deliberate departure from the usual
+      "pair a display font with a body font" rule; Apple's utilities don't, and
+      a data-dense tool reads better without the switch.)
+   4. Light by default. This gets used in daylight in a parking lot as often as
+      at night, and a floorplan reads like paper.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* --- neutrals. Warm-tinted (hue 95) so white reads as paper, not screen. --- */
+  --canvas:      oklch(0.977 0.003 95);
+  --surface:     oklch(0.996 0.002 95);
+  --surface-2:   oklch(0.958 0.004 95);
+  --surface-3:   oklch(0.928 0.005 95);
+  --separator:   oklch(0.885 0.005 95);
+  --separator-strong: oklch(0.80 0.006 95);
+
+  /* --- text. Three levels is enough; a fourth always gets misused. --- */
+  --label:       oklch(0.225 0.008 95);
+  --label-2:     oklch(0.505 0.007 95);
+  --label-3:     oklch(0.645 0.006 95);
+
+  /* --- the single tint. A deep azure: confident, not the default iOS blue. --- */
+  --tint:        oklch(0.535 0.118 236);
+  --tint-hover:  oklch(0.475 0.122 236);
+  --tint-wash:   oklch(0.955 0.020 236);
+  --on-tint:     oklch(0.995 0.002 236);
+
+  /* --- status. Small, desaturated, never decorative. --- */
+  --ok:          oklch(0.520 0.115 152);
+  --ok-wash:     oklch(0.950 0.028 152);
+  --caution:     oklch(0.585 0.120 70);
+  --caution-wash: oklch(0.958 0.035 70);
+  --alert:       oklch(0.545 0.170 27);
+  --alert-wash:  oklch(0.955 0.030 27);
+
+  /* --- 4pt rhythm --- */
+  --space-2xs: 4px;
+  --space-xs:  8px;
+  --space-sm:  12px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* --- radii. Tighter inside, softer outside, like iOS grouped lists. --- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* --- elevation. Tinted toward the canvas hue, never neutral black. --- */
+  --shadow-sm: 0 1px 2px oklch(0.30 0.02 95 / 0.06), 0 1px 1px oklch(0.30 0.02 95 / 0.04);
+  --shadow-md: 0 4px 12px oklch(0.30 0.02 95 / 0.07), 0 1px 3px oklch(0.30 0.02 95 / 0.05);
+  --shadow-lg: 0 16px 40px oklch(0.30 0.02 95 / 0.12), 0 4px 12px oklch(0.30 0.02 95 / 0.07);
+
+  /* --- motion. The stock CSS easings are too weak to read as intentional. --- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-sheet: 420ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --canvas:      oklch(0.168 0.004 95);
+    --surface:     oklch(0.212 0.005 95);
+    --surface-2:   oklch(0.248 0.006 95);
+    --surface-3:   oklch(0.292 0.006 95);
+    --separator:   oklch(0.315 0.006 95);
+    --separator-strong: oklch(0.405 0.007 95);
+
+    --label:       oklch(0.962 0.003 95);
+    --label-2:     oklch(0.735 0.006 95);
+    --label-3:     oklch(0.605 0.006 95);
+
+    --tint:        oklch(0.720 0.122 236);
+    --tint-hover:  oklch(0.780 0.115 236);
+    --tint-wash:   oklch(0.285 0.045 236);
+    --on-tint:     oklch(0.165 0.020 236);
+
+    --ok:          oklch(0.740 0.135 152);
+    --ok-wash:     oklch(0.270 0.045 152);
+    --caution:     oklch(0.775 0.130 70);
+    --caution-wash: oklch(0.285 0.050 70);
+    --alert:       oklch(0.700 0.165 27);
+    --alert-wash:  oklch(0.285 0.055 27);
+
+    --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.30);
+    --shadow-md: 0 4px 12px oklch(0 0 0 / 0.36);
+    --shadow-lg: 0 16px 40px oklch(0 0 0 / 0.48);
   }
 }
 
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-separator: var(--separator);
+  --color-separator-strong: var(--separator-strong);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-tint: var(--tint);
+  --color-tint-hover: var(--tint-hover);
+  --color-tint-wash: var(--tint-wash);
+  --color-on-tint: var(--on-tint);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-caution: var(--caution);
+  --color-caution-wash: var(--caution-wash);
+  --color-alert: var(--alert);
+  --color-alert-wash: var(--alert-wash);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --font-sans: var(--font-schibsted);
+}
+
+* { min-width: 0; }
+html, body { height: 100%; }
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--label);
+  font-family: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overscroll-behavior-y: none;
+}
+
+/* --------------------------------------------------------------------------
+   Type scale. Five steps, ~1.25 ratio. Named for role, not size, so a change
+   of mind doesn't leave `text-lg` meaning something it doesn't.
+   -------------------------------------------------------------------------- */
+
+.t-display { font-size: 1.875rem; line-height: 1.12; font-weight: 640; letter-spacing: -0.028em; }
+.t-title   { font-size: 1.3125rem; line-height: 1.2;  font-weight: 620; letter-spacing: -0.022em; }
+.t-body    { font-size: 1rem;      line-height: 1.42; font-weight: 420; letter-spacing: -0.011em; }
+.t-sub     { font-size: 0.875rem;  line-height: 1.38; font-weight: 440; letter-spacing: -0.006em; }
+.t-caption { font-size: 0.8125rem; line-height: 1.3;  font-weight: 460; letter-spacing: 0; }
+
+/* The only all-caps in the system, and only for section headers in grouped
+   lists — the one place iOS uses them too. */
+.t-section {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--label-3);
+}
+
+/*
+ * Numbers that get compared down a column.
+ *
+ * NO tabular-nums. Schibsted Grotesk's `tnum` feature gives the period and comma a full
+ * digit-width advance, so "0.2 mi" renders as "0 . 2 mi" and "$11.19" as "$11 . 19".
+ * Verified by rendering the same string with each feature on and comparing.
+ *
+ * Column alignment does not depend on it: every numeric cell sits in a fixed-width,
+ * right-aligned grid track, which is what actually makes the column scannable. Lining
+ * figures we do want — they keep digits on a consistent cap height.
+ */
+.t-num {
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "lnum" 1;
+  letter-spacing: 0;
+}
+
+.measure { max-width: 34rem; text-wrap: pretty; }
+
+/* --------------------------------------------------------------------------
+   Interaction
+   -------------------------------------------------------------------------- */
+
+/* Every pressable surface. Instant feedback is the whole point — the press
+   must read before the network does anything. */
+.pressable {
+  transition: transform var(--dur-press) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+.pressable:active { transform: scale(0.975); }
+
+@media (hover: hover) and (pointer: fine) {
+  .pressable:hover { background-color: var(--surface-2); }
+}
+
+:where(a, button, [role="button"], input, textarea, select, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--tint);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Hairlines that stay 1 device pixel on retina. */
+.hairline { border-color: var(--separator); }
+
+/* --------------------------------------------------------------------------
+   Motion
+   -------------------------------------------------------------------------- */
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Nothing appears from nothing — 0.96, never 0. */
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes sheet-up {
+  from { transform: translate3d(0, 100%, 0); }
+  to   { transform: none; }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+.animate-rise { animation: rise var(--dur-base) var(--ease-out) both; }
+.animate-pop  { animation: pop var(--dur-fast) var(--ease-out) both; }
+.animate-sheet { animation: sheet-up var(--dur-sheet) var(--ease-sheet) both; }
+
+/* Skeletons match the shape of what's loading, rather than a spinner. */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.scroller { scrollbar-width: thin; scrollbar-color: var(--separator-strong) transparent; }
+.scroller::-webkit-scrollbar { width: 10px; height: 10px; }
+.scroller::-webkit-scrollbar-thumb {
+  background: var(--separator-strong);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.scroller::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .pressable:active { transform: none; }
 }

@@ -1,0 +1,53 @@
+{
+  "data": [
+    {
+      "locationId": "01400943",
+      "chain": "KROGER",
+      "address": {
+        "addressLine1": "1420 Vine St",
+        "city": "Cincinnati",
+        "state": "OH",
+        "zipCode": "45202",
+        "county": "HAMILTON"
+      },
+      "geolocation": {
+        "latitude": 39.1092,
+        "longitude": -84.5147,
+        "latLng": "39.1092,-84.5147"
+      },
+      "name": "Kroger Downtown Cincinnati",
+      "phone": "5133810101",
+      "hours": {
+        "timezone": "America/New_York",
+        "gmtOffset": "-04:00",
+        "open24": false,
+        "monday": { "open": "06:00", "close": "23:00", "open24": false },
+        "tuesday": { "open": "06:00", "close": "23:00", "open24": false },
+        "wednesday": { "open": "06:00", "close": "23:00", "open24": false },
+        "thursday": { "open": "06:00", "close": "23:00", "open24": false },
+        "friday": { "open": "06:00", "close": "23:00", "open24": false },
+        "saturday": { "open": "06:00", "close": "23:00", "open24": false },
+        "sunday": { "open": "06:00", "close": "23:00", "open24": false }
+      }
+    },
+    {
+      "locationId": "01400376",
+      "chain": "KROGER",
+      "address": {
+        "addressLine1": "2000 Madison Rd",
+        "city": "Cincinnati",
+        "state": "OH",
+        "zipCode": "45208",
+        "county": "HAMILTON"
+      },
+      "geolocation": {
+        "latitude": 39.1264,
+        "longitude": -84.4419,
+        "latLng": "39.1264,-84.4419"
+      },
+      "name": "Kroger Hyde Park",
+      "phone": "5133215700"
+    }
+  ],
+  "meta": { "pagination": { "start": 1, "limit": 2, "total": 2 } }
+}

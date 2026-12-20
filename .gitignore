@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.cache/
+!.env.example
+node_modules/
+.next/
+.vercel/
+*.db
+*.db-*
+*.sqlite*
+imessage/config.json
+imessage/.state.json
