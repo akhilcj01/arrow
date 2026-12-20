@@ -37,7 +37,7 @@ SearchField.onSubmit(text)
 
 Three deadlines bound this. `DEADLINE_MS` (6 s, `AISLE_DEADLINE_MS`) covers everything
 that can degrade — routing and inventory — and anything past it falls back to the model
-*and to the model's `SourceRef`*. `STORE_DEADLINE_MS` (12 s, `AISLE_STORE_DEADLINE_MS`)
+*and to the model's `SourceRef`*. `STORE_DEADLINE_MS` (24 s, `AISLE_STORE_DEADLINE_MS`)
 covers the shop index, which cannot degrade: if Overpass does not answer,
 `StoreIndexUnavailable` comes out and `/api/ask` answers 503 naming OpenStreetMap. An
 empty list means the shops answered and none of them has it; it never means "we could not

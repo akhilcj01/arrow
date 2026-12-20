@@ -16,6 +16,8 @@ import { FALLBACK_ORIGIN } from '@/lib/stores';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+/** Shop-index failover can take longer than a default platform cap. */
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   let body: {

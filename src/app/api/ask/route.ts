@@ -21,6 +21,8 @@ import type { RankMode } from '@/lib/types';
 export const runtime = 'nodejs';
 /** Every answer is scoped to a coordinate and a clock. Nothing here is cacheable. */
 export const dynamic = 'force-dynamic';
+/** Shop-index failover can take longer than a default platform cap. */
+export const maxDuration = 30;
 
 const MODES: RankMode[] = ['fastest', 'cheapest', 'closest'];
 

@@ -61,10 +61,11 @@ export const DEADLINE_MS = positiveEnv('AISLE_DEADLINE_MS') ?? 6_000;
  * The shop index gets its own, longer budget, because it is the one source with no
  * fallback: without it there is no answer at all, only an apology. Measured from this
  * machine a cold Overpass fetch lands between 2.6 s and 9 s and a warm one in 9 ms, so a
- * 6 s cap would fail searches that were about to succeed. Raise or lower with
- * AISLE_STORE_DEADLINE_MS.
+ * 6 s cap would fail searches that were about to succeed. Public mirrors now often
+ * take longer than that, and a dead first mirror must still leave time for the next
+ * one. Raise or lower with AISLE_STORE_DEADLINE_MS.
  */
-export const STORE_DEADLINE_MS = positiveEnv('AISLE_STORE_DEADLINE_MS') ?? 12_000;
+export const STORE_DEADLINE_MS = positiveEnv('AISLE_STORE_DEADLINE_MS') ?? 24_000;
 
 /** Whatever else happens, a request ends. */
 const HARD_CAP_MS = STORE_DEADLINE_MS + DEADLINE_MS;

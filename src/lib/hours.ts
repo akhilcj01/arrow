@@ -12,6 +12,7 @@
  */
 
 import OpeningHours from 'opening_hours';
+import tzlookup from 'tz-lookup';
 import type { DayHours, Store } from './types';
 
 export const MINUTES_PER_DAY = 1440;
@@ -21,8 +22,54 @@ export const minutesOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes();
 /** `DayHours` has no "closed" member, so a zero-length day is the encoding for it. */
 export const isClosedAllDay = (h: DayHours) => h.close <= h.open;
 
+/**
+ * OSM `opening_hours` is local time at the shop. The process clock is not: this
+ * machine runs in UTC, so evaluating "Mo-Su 07:00-20:00" against `new Date()` would
+ * close every Seattle pharmacy at 5 PM Pacific. Look the zone up from the shop's
+ * coordinates and read the wall clock there.
+ */
+export function timezoneAt(lat: number, lng: number): string {
+  try {
+    return tzlookup(lat, lng);
+  } catch {
+    return 'UTC';
+  }
+}
+
+/**
+ * A Date whose local getters (`getHours`, `getDay`, …) match the wall clock in
+ * `timeZone`. Only for reading those fields — the instant itself is not `now`.
+ */
+export function wallClockInZone(now: Date, timeZone: string): Date {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  const hour = value('hour') % 24;
+  return new Date(
+    value('year'),
+    value('month') - 1,
+    value('day'),
+    hour,
+    value('minute'),
+    value('second'),
+  );
+}
+
+function localNow(store: Store, now: Date): Date {
+  return wallClockInZone(now, timezoneAt(store.lat, store.lng));
+}
+
 export function todayHours(store: Store, now: Date = new Date()): DayHours {
-  return store.hours[now.getDay()];
+  return store.hours[localNow(store, now).getDay()];
 }
 
 /** Yesterday's hours when they run past midnight and still cover `now`. */
@@ -33,18 +80,20 @@ function overnightSpill(store: Store, now: Date): DayHours | null {
 }
 
 export function isOpen(store: Store, now: Date = new Date()): boolean {
-  const h = todayHours(store, now);
-  const m = minutesOfDay(now);
+  const local = localNow(store, now);
+  const h = store.hours[local.getDay()];
+  const m = minutesOfDay(local);
   if (!isClosedAllDay(h) && m >= h.open && m < h.close) return true;
   // 1 AM on a Saturday, at a store that closes at 2 AM: still open, on Friday's row.
-  return overnightSpill(store, now) !== null;
+  return overnightSpill(store, local) !== null;
 }
 
 /** Minutes from `now` until the doors lock. Negative if already closed for the day. */
 export function minutesUntilClose(store: Store, now: Date = new Date()): number {
-  const m = minutesOfDay(now);
-  const today = todayHours(store, now);
-  const spill = overnightSpill(store, now);
+  const local = localNow(store, now);
+  const m = minutesOfDay(local);
+  const today = store.hours[local.getDay()];
+  const spill = overnightSpill(store, local);
   if (spill && m < today.open) return spill.close - MINUTES_PER_DAY - m;
   return today.close - m;
 }
@@ -235,14 +284,17 @@ export function parseOpeningHours(
   raw: string | null | undefined,
   archetype: HoursArchetype,
   now: Date = new Date(),
+  at?: { lat: number; lng: number },
 ): ParsedHours {
   const tag = raw?.trim();
   if (!tag) {
     return { hours: defaultHours(archetype), hoursAreReal: false, problem: 'no opening_hours tag' };
   }
 
+  const local = at ? wallClockInZone(now, timezoneAt(at.lat, at.lng)) : now;
+
   try {
-    const hours = weekFromTag(tag, now);
+    const hours = weekFromTag(tag, local);
     if (hours) return { hours, hoursAreReal: true, hoursRaw: tag };
     return {
       hours: defaultHours(archetype),
@@ -255,7 +307,7 @@ export function parseOpeningHours(
     const stripped = stripHolidayRules(tag);
     if (stripped && stripped !== tag) {
       try {
-        const hours = weekFromTag(stripped, now);
+        const hours = weekFromTag(stripped, local);
         if (hours) {
           return { hours, hoursAreReal: true, hoursRaw: tag, problem: 'holiday rules dropped' };
         }
