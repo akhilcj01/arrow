@@ -24,10 +24,13 @@ a sceptical user can check us.
 - **One Overpass request per search**, never one per store. Ten shop types plus
   `amenity=pharmacy`: supermarket, department_store, convenience, chemist, pharmacy,
   hardware, doityourself, electronics, variety_store, greengrocer.
-- **Three mirrors** are tried in order on 429/502/503/504, 8 s per attempt inside a total
-  failover budget the caller sets (`deadlineMs`). If all of them fail it throws
-  `OverpassError` — and `engine.findStores` turns that into `StoreIndexUnavailable`, which
-  `/api/ask` turns into a 503 naming OpenStreetMap. There is no path that invents a shop.
+- **Mirrors** are tried in order on 429/502/503/504, 16 s per attempt inside a total
+  failover budget the caller sets (`deadlineMs`). A regional extract is asked only when
+  the search centre sits inside that extract; otherwise a continent-limited instance
+  would return zero shops and look like an empty neighbourhood. Global instances follow.
+  If all of them fail it throws `OverpassError` — and `engine.findStores` turns that into
+  `StoreIndexUnavailable`, which `/api/ask` turns into a 503 naming OpenStreetMap. There
+  is no path that invents a shop.
 - **Caching, because Overpass is donated infrastructure.** Key is the centre rounded to
   ~100 m and the radius bucketed to 500 m, so GPS drift is still a hit; 3-hour TTL, 32
   entries, LRU. Concurrent identical searches share one in-flight request. Every successful

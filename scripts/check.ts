@@ -487,7 +487,7 @@ async function networked(): Promise<void> {
     radiusMeters: 4000,
     limit: 14,
     now: NOW,
-    deadlineMs: 12_000,
+    deadlineMs: 24_000,
   });
   check('some shops came back', stores.length > 0);
   for (const store of stores) {
@@ -499,7 +499,11 @@ async function networked(): Promise<void> {
     check(`${store.id} is never live`, store.source.provenance === 'reported', store.source.provenance);
     check(
       `${store.id} hours are within a day`,
-      store.hours.every((h) => h.open >= 0 && h.close <= 1440 && h.close >= h.open),
+      // close > 1440 is overnight (2 AM is 1560). See hours.ts. Closed-all-day is
+      // encoded as close <= open, which still has to sit on a real clock.
+      store.hours.every(
+        (h) => h.open >= 0 && h.open < 1440 && h.close >= 0 && h.close <= 1440 + 12 * 60,
+      ),
     );
     check(
       `${store.id} raw hours only exist when surveyed`,

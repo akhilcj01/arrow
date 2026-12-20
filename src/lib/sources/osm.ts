@@ -11,7 +11,9 @@
  *   - a descriptive User-Agent
  *   - an aggressive cache keyed on a centre rounded to ~100 m, so GPS drift is a hit
  *   - concurrent identical searches share one in-flight request
- *   - mirrors are tried in order on 429/504, and if all of them fail we THROW.
+ *   - mirrors are tried in order on 429/502/503/504, and if all of them fail we THROW.
+ *     Regional extracts are only asked for a point they actually cover: an empty
+ *     answer from the wrong continent is "we could not look", not "there is nothing".
  *
  * Failing loudly is the point. A search that quietly invented stores would put someone
  * in a car for nothing.
@@ -68,11 +70,63 @@ export class OverpassError extends Error {
 // Endpoints and etiquette
 // ---------------------------------------------------------------------------
 
-const ENDPOINTS = [
+/**
+ * Global Overpass instances, tried after a regional extract when one covers the
+ * search. Order is measured: mail.ru and VK currently answer a 4 km shop query;
+ * overpass-api.de is often queued; kumi / private.coffee currently return an
+ * Overpass HTML error page with HTTP 200.
+ */
+const GLOBAL_ENDPOINTS = [
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://maps.vk.com/osm/tools/overpass/api/interpreter',
   'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
 ];
+
+const DRESEL = 'https://ovp.dresel.systems';
+
+const inBox = (lat: number, lng: number, south: number, north: number, west: number, east: number) =>
+  lat >= south && lat <= north && lng >= west && lng <= east;
+
+/**
+ * Continent extract for a point, or null when the point sits on a boundary or
+ * outside every extract. A miss falls through to the global mirrors; a wrong
+ * extract would return zero shops and look like an empty neighbourhood.
+ */
+function dreselEndpoint(center: Coords): string | null {
+  const { lat, lng } = center;
+
+  // North America interiors. Mexico stays north of the Central America extract.
+  if (
+    inBox(lat, lng, 24.6, 49.4, -124.8, -66.9) // contiguous US
+    || inBox(lat, lng, 49.0, 71.5, -141.0, -52.6) // Canada
+    || inBox(lat, lng, 51.2, 71.5, -168.0, -141.0) // Alaska
+    || inBox(lat, lng, 18.9, 22.3, -160.3, -154.7) // Hawaii
+    || inBox(lat, lng, 14.6, 32.6, -117.2, -86.8) // Mexico
+  ) {
+    return `${DRESEL}/api-na/interpreter`;
+  }
+
+  if (inBox(lat, lng, 7.2, 18.5, -92.3, -77.2)) return `${DRESEL}/api-ca/interpreter`;
+  if (inBox(lat, lng, -55.8, 12.4, -81.3, -34.8)) return `${DRESEL}/api-sa/interpreter`;
+  if (inBox(lat, lng, 36.0, 71.2, -10.5, 31.5)) return `${DRESEL}/api/interpreter`;
+  if (inBox(lat, lng, -34.8, 37.3, -17.5, 51.4)) return `${DRESEL}/api-af/interpreter`;
+  if (inBox(lat, lng, -10.5, 55.0, 60.0, 146.0)) return `${DRESEL}/api-as/interpreter`;
+  if (
+    inBox(lat, lng, -47.3, -10.0, 112.9, 154.0) // Australia
+    || inBox(lat, lng, -47.3, -34.0, 166.3, 178.6) // New Zealand
+  ) {
+    return `${DRESEL}/api-oc/interpreter`;
+  }
+
+  return null;
+}
+
+function endpointsFor(center: Coords): string[] {
+  const regional = dreselEndpoint(center);
+  return regional ? [regional, ...GLOBAL_ENDPOINTS] : [...GLOBAL_ENDPOINTS];
+}
 
 /** Overpass asks clients to identify themselves. Set AISLE_CONTACT in a deployment. */
 const CONTACT = process.env.AISLE_CONTACT?.trim();
@@ -84,7 +138,7 @@ const USER_AGENT = `Arrow/0.1 (in-store availability app; ${
 const RETRYABLE = new Set([429, 502, 503, 504]);
 
 /** Server-side query budget, and the client-side abort that backs it up. */
-const QUERY_TIMEOUT_S = 20;
+const QUERY_TIMEOUT_S = 25;
 /**
  * One mirror's share of the budget.
  *
@@ -93,14 +147,17 @@ const QUERY_TIMEOUT_S = 20;
  * per-attempt timeout meant the first mirror's outage consumed the entire request and
  * the other two were never really tried — the retry logic looked like resilience and
  * behaved like a stall.
+ *
+ * Public instances currently answer a 4 km shop query in about 4–15 s, so 8 s aborted
+ * mirrors that were about to succeed.
  */
-const ATTEMPT_TIMEOUT_MS = 8_000;
+const ATTEMPT_TIMEOUT_MS = 16_000;
 /**
  * Total time a search may spend failing over, when the caller does not say. Someone is
- * standing in a car park; three unreachable mirrors must not add up to a minute of
- * spinner. Callers with their own deadline pass it in and it wins.
+ * standing in a car park; unreachable mirrors must not add up to a minute of spinner.
+ * Callers with their own deadline pass it in and it wins.
  */
-const TOTAL_BUDGET_MS = 20_000;
+const TOTAL_BUDGET_MS = 24_000;
 
 /**
  * The shop types Arrow can actually answer for. `shop=pharmacy` is not canonical OSM but
@@ -302,7 +359,16 @@ async function postQuery(
     throw err;
   }
 
-  const json = (await res.json()) as OverpassResponse;
+  // Some mirrors answer HTTP 200 with an Overpass HTML error page. Parsing that as
+  // JSON used to surface as "Unexpected token '<'", which hid the actual outage.
+  const text = await res.text();
+  let json: OverpassResponse;
+  try {
+    json = JSON.parse(text) as OverpassResponse;
+  } catch {
+    const snippet = text.replace(/\s+/g, ' ').trim().slice(0, 80);
+    throw new Error(`non-JSON response${snippet ? `: ${snippet}` : ''}`);
+  }
   // Overpass answers 200 with a `remark` when it runs out of time or memory.
   if (json.remark && !json.elements?.length) throw new Error(`remark: ${json.remark}`);
   return json;
@@ -349,7 +415,7 @@ export async function fetchShopsNear(
     const attempts: Attempt[] = [];
     const deadline = Date.now() + Math.max(1_000, opts.deadlineMs ?? TOTAL_BUDGET_MS);
 
-    for (const endpoint of ENDPOINTS) {
+    for (const endpoint of endpointsFor(center)) {
       const left = deadline - Date.now();
       // Under a second is not enough for a round trip to a busy Overpass instance; say
       // so in the attempt log rather than burning the last of the budget pretending.

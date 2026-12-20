@@ -153,6 +153,7 @@ function toStore(place: OsmPlace, fetchedAt: string, now: Date): Store | null {
     tags.opening_hours,
     chain ? CHAIN_HOURS[chain] : archetype.hours,
     now,
+    { lat: place.lat, lng: place.lng },
   );
 
   const source: SourceRef = {
